@@ -1,0 +1,99 @@
+/*
+RETO I: ELIMINAR UN NODO POR SU VALOR
+
+CONTEXTO:
+Tenemos una lista enlazada simple que almacena números.
+Necesitamos crear un método que permita eliminar un nodo
+independientemente de su posición en la lista.
+
+OBJETIVO:
+Implementar el método eliminar(dato) dentro de la clase
+ListaEnlazada.
+
+              /*  if (encontrado[1] === null) {
+                    this.cabeza = encontrado[2].siguiente;
+                    this.cabeza.anterior = null;
+                    this.tamaño--;
+                } else if (encontrado[3] === null) {
+                    this.cola = actual;
+                    this.cola.siguiente = null;
+                    this.tamaño--;
+                    return delet;
+
+                }
+        }*/
+
+    }
+
+REQUISITOS:
+
+1. Si la lista está vacía, retornar null.
+2. Buscar el dato utilizando un ciclo while.
+3. Utilizar dos referencias: anterior y actual.
+4. Si el dato está en la cabeza, actualizar la cabeza.
+5. Si el dato está en el medio, conectar el nodo anterior
+   con el nodo siguiente.
+6. Si el dato está en la cola, actualizar la cola.
+7. Si se elimina el único nodo, dejar la cabeza y la
+   cola en null.
+8. Disminuir el tamaño una sola vez por eliminación.
+9. Retornar el dato eliminado.
+10. Si el dato no existe, retornar null.
+11. Eliminar únicamente la primera coincidencia.
+
+EJEMPLO:
+
+Lista inicial:
+100 -> 200 -> 300 -> 400 -> null
+
+Ejecutamos:
+lista.eliminar(300);
+
+Retorna:
+300
+
+Lista resultante:
+100 -> 200 -> 400 -> null
+
+Tamaño resultante: 3
+
+PRUEBAS CONSECUTIVAS:
+
+eliminar(300) -> retorna 300
+Lista: [100, 200, 400]
+
+eliminar(100) -> retorna 100
+Lista: [200, 400]
+
+eliminar(400) -> retorna 400
+Lista: [200]
+
+eliminar(999) -> retorna null
+Lista: [200]
+
+eliminar(200) -> retorna 200
+Lista: []
+
+eliminar(500) -> retorna null
+Lista: []
+
+RESTRICCIONES:
+
+- No utilizar filter().
+- No utilizar find().
+- No utilizar splice().
+- No convertir la lista en un arreglo para eliminar.
+- Evitar recorridos innecesarios.
+- Puedes reutilizar métodos anteriores.
+
+COMPLEJIDAD BIG O:
+
+Al finalizar, determinar:
+
+1. Complejidad temporal en el mejor caso.
+2. Complejidad temporal en el peor caso.
+3. Complejidad espacial auxiliar.
+
+Dificultad: 7/10.
+Tiempo recomendado: 20 minutos.
+*/

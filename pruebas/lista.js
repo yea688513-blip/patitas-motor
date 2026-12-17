@@ -8,8 +8,8 @@ function verificar(caso, prueba) {
 
 function verificarEstado(lista, esperado) {
     assert.deepEqual(lista.aArreglo(), esperado);
-    assert.equal(lista.obtenerTamanio(), esperado.length);
-    assert.equal(lista.tamanio, esperado.length);
+    assert.equal(lista.obtenerTamaño(), esperado.length);
+    assert.equal(lista.tamaño, esperado.length);
     assert.equal(lista.estaVacia(), esperado.length === 0);
 
     if (esperado.length === 0) {

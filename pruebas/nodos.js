@@ -43,4 +43,5 @@ while(actual !=null){
   actual = actual.siguiente;
 }
 
+
 console.log('Total costo de atención: ', totalCosto);

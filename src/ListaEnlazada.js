@@ -4,7 +4,7 @@ class ListaEnlazada {
     constructor() {
         this.cabeza = null;
         this.cola = null;
-        this.tamanio = 0;
+        this.tamaño = 0;
     }
 
     agregarAlFinal(dato) {
@@ -18,7 +18,7 @@ class ListaEnlazada {
             this.cola = nuevoNodo;
         }
 
-        this.tamanio++;
+        this.tamaño++;
     }
     agregarAlInicio(dato) {
 
@@ -33,7 +33,7 @@ class ListaEnlazada {
         }
 
 
-        this.tamanio++;
+        this.tamaño++;
     }
 
     recorrer(callback) {
@@ -48,11 +48,11 @@ class ListaEnlazada {
     }
 
     estaVacia() {
-        return this.tamanio === 0;
+        return this.tamaño === 0;
     }
 
-    obtenerTamanio() {
-        return this.tamanio;
+    obtenerTamaño() {
+        return this.tamaño;
     }
 
     aArreglo() {
