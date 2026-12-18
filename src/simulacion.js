@@ -1,9 +1,9 @@
-const Recepcion = require('./Recepcion');
-const Editor = require('./Editor');
+const Recepcion = require('./dominio/Recepcion');
+const Editor = require('./dominio/Editor');
 
 function formatearHora(minutosTotales) {
-    let horas = Math.floor(minutosTotales / 60);
-    let minutos = minutosTotales % 60;
+    const horas = Math.floor(minutosTotales / 60);
+    const minutos = minutosTotales % 60;
 
     let textoHoras = String(horas);
     if (horas < 10) {
@@ -18,124 +18,167 @@ function formatearHora(minutosTotales) {
     return textoHoras + ':' + textoMinutos;
 }
 
+function obtenerTurnosOriginales() {
+    return [
+        { mascota: 'Toby', urgencia: false, tipo: 'General', horaLlegada: 480, motivo: 'Control de vacunas' },
+        { mascota: 'Max', urgencia: false, tipo: 'General', horaLlegada: 485, motivo: 'Revisión de piel' },
+        { mascota: 'Luna', urgencia: true, tipo: 'Urgencia', horaLlegada: 490, motivo: 'Intoxicación' },
+        { mascota: 'Simón', urgencia: false, tipo: 'General', horaLlegada: 500, motivo: 'Corte de uñas' },
+        { mascota: 'Kira', urgencia: true, tipo: 'Urgencia', horaLlegada: 505, motivo: 'Herida en pata' },
+        { mascota: 'Nala', urgencia: false, tipo: 'General', horaLlegada: 520, motivo: 'Desparasitación' },
+        { mascota: 'Rocky', urgencia: true, tipo: 'Urgencia', horaLlegada: 540, motivo: 'Dificultad para respirar' }
+    ];
+}
+
 function ejecutarSimulacion() {
     const recepcion = new Recepcion();
     const editor = new Editor();
+    const llegadas = obtenerTurnosOriginales();
+    const duracionConsulta = 20;
 
-    // Registro de 7 mascotas con hora de llegada (en minutos desde las 00:00),
-    // prioridad de urgencia y motivo de atención.
-    const llegadas = [
-        { nombre: 'Firulais', urgencia: false, horaLlegada: 480, duracion: 15, atencion: 'Vacunación antirrábica' },
-        { nombre: 'Luna', urgencia: true, horaLlegada: 485, duracion: 20, atencion: 'Curación de herida' },
-        { nombre: 'Max', urgencia: false, horaLlegada: 490, duracion: 15, atencion: 'Control de peso' },
-        { nombre: 'Rocky', urgencia: true, horaLlegada: 495, duracion: 25, atencion: 'Dificultad respiratoria' },
-        { nombre: 'Milo', urgencia: false, horaLlegada: 500, duracion: 15, atencion: 'Limpieza dental' },
-        { nombre: 'Nala', urgencia: true, horaLlegada: 505, duracion: 20, atencion: 'Fractura en pata' },
-        { nombre: 'Toby', urgencia: false, horaLlegada: 510, duracion: 15, atencion: 'Desparasitación' }
-    ];
+    let indiceLlegada = 0;
+    let relojActual = llegadas[0].horaLlegada;
+    const ordenAtencion = [];
+    let numeroTurno = 1;
 
-    console.log('=== INICIO DE SIMULACIÓN VETERINARIA PATITAS ===');
-    console.log('Registrando mascotas en recepción...\n');
+    let sumaEsperaUrgencias = 0;
+    let cantidadUrgencias = 0;
+    let sumaEsperaGenerales = 0;
+    let cantidadGenerales = 0;
+    let errorSimuladoYCorregido = false;
 
-    for (let i = 0; i < llegadas.length; i++) {
-        let paciente = llegadas[i];
-        recepcion.registrar(paciente, paciente.urgencia);
+    console.log('=== SIMULACIÓN DE RECEPCIÓN Y ATENCIÓN PATITAS V0.2 ===\n');
 
-        let tipoPrioridad = 'General';
-        if (paciente.urgencia === true) {
-            tipoPrioridad = 'Urgencia';
+    while (indiceLlegada < llegadas.length || recepcion.tamano() > 0) {
+        if (recepcion.tamano() === 0 && indiceLlegada < llegadas.length && relojActual < llegadas[indiceLlegada].horaLlegada) {
+            relojActual = llegadas[indiceLlegada].horaLlegada;
         }
 
+        while (indiceLlegada < llegadas.length && llegadas[indiceLlegada].horaLlegada <= relojActual) {
+            const turnoLlegada = llegadas[indiceLlegada];
+            recepcion.registrarLlegada(turnoLlegada);
+            console.log(
+                '[Llegada ' + formatearHora(turnoLlegada.horaLlegada) + '] ' +
+                turnoLlegada.mascota + ' (' + turnoLlegada.tipo + ') - ' + turnoLlegada.motivo
+            );
+            indiceLlegada++;
+        }
+
+        const turnoActual = recepcion.llamarSiguiente();
+
+        if (turnoActual !== null) {
+            const horaInicio = relojActual;
+            const horaFin = horaInicio + duracionConsulta;
+            const tiempoEspera = horaInicio - turnoActual.horaLlegada;
+
+            while (indiceLlegada < llegadas.length && llegadas[indiceLlegada].horaLlegada <= horaFin) {
+                const turnoDuranteConsulta = llegadas[indiceLlegada];
+                recepcion.registrarLlegada(turnoDuranteConsulta);
+                console.log(
+                    '[Llegada ' + formatearHora(turnoDuranteConsulta.horaLlegada) + '] ' +
+                    turnoDuranteConsulta.mascota + ' (' + turnoDuranteConsulta.tipo + ') - ' + turnoDuranteConsulta.motivo
+                );
+                indiceLlegada++;
+            }
+
+            if (turnoActual.urgencia === true) {
+                sumaEsperaUrgencias = sumaEsperaUrgencias + tiempoEspera;
+                cantidadUrgencias++;
+            } else {
+                sumaEsperaGenerales = sumaEsperaGenerales + tiempoEspera;
+                cantidadGenerales++;
+            }
+
+            if (numeroTurno === 2) {
+                const mascotaEquivocada = 'Toby';
+                console.log(
+                    '\n[!] Error de recepcionista en turno ' + numeroTurno +
+                    ': se registró "' + turnoActual.motivo + '" en ' + mascotaEquivocada +
+                    ' en lugar de ' + turnoActual.mascota + '.'
+                );
+                editor.agregar(mascotaEquivocada, {
+                    hora: formatearHora(horaInicio),
+                    motivo: turnoActual.motivo,
+                    tipo: turnoActual.tipo
+                });
+                editor.deshacer();
+                errorSimuladoYCorregido = true;
+                console.log('[✓] Error corregido con editor.deshacer(). Registrando en ' + turnoActual.mascota + '...\n');
+            }
+
+            editor.agregar(turnoActual.mascota, {
+                hora: formatearHora(horaInicio),
+                motivo: turnoActual.motivo,
+                tipo: turnoActual.tipo
+            });
+
+            const detalle = {
+                turno: numeroTurno,
+                mascota: turnoActual.mascota,
+                tipo: turnoActual.tipo,
+                urgencia: turnoActual.urgencia,
+                horaLlegada: formatearHora(turnoActual.horaLlegada),
+                horaAtencion: formatearHora(horaInicio),
+                horaFin: formatearHora(horaFin),
+                tiempoEspera: tiempoEspera,
+                motivo: turnoActual.motivo
+            };
+
+            ordenAtencion.push(detalle);
+            relojActual = horaFin;
+            numeroTurno++;
+        }
+    }
+
+    console.log('\n=== REPORTE DE ORDEN DE ATENCIÓN ===');
+    for (let i = 0; i < ordenAtencion.length; i++) {
+        const item = ordenAtencion[i];
         console.log(
-            '- Registrado: ' + paciente.nombre +
-            ' | Prioridad: ' + tipoPrioridad +
-            ' | Llegada: ' + formatearHora(paciente.horaLlegada)
+            'Turno ' + item.turno + ': ' + item.mascota +
+            ' (' + item.tipo + ')' +
+            ' | Llegada: ' + item.horaLlegada +
+            ' | Inicio: ' + item.horaAtencion +
+            ' | Fin: ' + item.horaFin +
+            ' | Espera: ' + item.tiempoEspera + ' min' +
+            ' | Motivo: ' + item.motivo
         );
     }
 
-    console.log('\nTotal en sala de espera: ' + recepcion.tamaño());
-    console.log('\n=== ORDEN DE ATENCIÓN ===');
-
-    let relojActual = 480; // 08:00
-    let ordenAtencion = [];
-    let numeroTurno = 1;
-
-    while (recepcion.tamaño() > 0) {
-        let mascotaActual = recepcion.llamarSiguiente();
-
-        if (mascotaActual !== null) {
-            if (relojActual < mascotaActual.horaLlegada) {
-                relojActual = mascotaActual.horaLlegada;
-            }
-
-            let horaAtencion = relojActual;
-            let tiempoEspera = horaAtencion - mascotaActual.horaLlegada;
-
-            // Simular un error de registro en el turno 3: se registra la atención en una mascota equivocada
-            if (numeroTurno === 3) {
-                let mascotaEquivocada = 'Firulais';
-                console.log(
-                    '\n[!] Error detectado en turno ' + numeroTurno +
-                    ': se registró "' + mascotaActual.atencion + '" a ' + mascotaEquivocada +
-                    ' en lugar de ' + mascotaActual.nombre + '.'
-                );
-                editor.agregar(mascotaEquivocada, mascotaActual.atencion);
-                editor.deshacer();
-                console.log('[✓] Error corregido con deshacer(). Registrando en ' + mascotaActual.nombre + '...\n');
-            }
-
-            editor.agregar(mascotaActual.nombre, mascotaActual.atencion);
-
-            let tipo = 'General';
-            if (mascotaActual.urgencia === true) {
-                tipo = 'Urgencia';
-            }
-
-            let registroTurno = {
-                turno: numeroTurno,
-                nombre: mascotaActual.nombre,
-                urgencia: mascotaActual.urgencia,
-                horaAtencion: formatearHora(horaAtencion),
-                tiempoEspera: tiempoEspera,
-                atencion: mascotaActual.atencion
-            };
-
-            ordenAtencion.push(registroTurno);
-
-            console.log(
-                'Turno ' + numeroTurno + ': ' + mascotaActual.nombre +
-                ' (' + tipo + ')' +
-                ' | Hora atención: ' + registroTurno.horaAtencion +
-                ' | Espera: ' + tiempoEspera + ' min' +
-                ' | Atención: ' + mascotaActual.atencion
-            );
-
-            relojActual = relojActual + mascotaActual.duracion;
-            numeroTurno = numeroTurno + 1;
-        }
+    let promedioUrgencias = 0;
+    if (cantidadUrgencias > 0) {
+        promedioUrgencias = Number((sumaEsperaUrgencias / cantidadUrgencias).toFixed(2));
     }
 
-    // Manejo de recepción vacía
-    console.log('\n=== VERIFICACIÓN DE RECEPCIÓN VACÍA ===');
-    let siguienteEnVacia = recepcion.llamarSiguiente();
-    if (siguienteEnVacia === null) {
-        console.log('Recepción vacía: no hay más mascotas por atender (llamarSiguiente() devolvió null).');
+    let promedioGenerales = 0;
+    if (cantidadGenerales > 0) {
+        promedioGenerales = Number((sumaEsperaGenerales / cantidadGenerales).toFixed(2));
     }
 
-    // Historial final de cada mascota
-    console.log('\n=== HISTORIAL CLÍNICO FINAL POR MASCOTA ===');
-    let historialesFinales = {};
+    console.log('\nEspera promedio urgencias: ' + promedioUrgencias + ' min');
+    console.log('Espera promedio consultas generales: ' + promedioGenerales + ' min');
+
+    console.log('\n=== VALIDACIÓN DE RECEPCIÓN VACÍA ===');
+    const intentoVacio = recepcion.llamarSiguiente();
+    if (intentoVacio === null) {
+        console.log('La sala de espera está vacía. No hay más mascotas por atender.');
+    }
+
+    console.log('\n=== HISTORIALES CLÍNICOS FINALES ===');
+    const historialesFinales = {};
     for (let i = 0; i < llegadas.length; i++) {
-        let nombreMascota = llegadas[i].nombre;
-        let historial = editor.mostrarHistorial(nombreMascota);
-        historialesFinales[nombreMascota] = historial;
-        console.log('- ' + nombreMascota + ': ' + JSON.stringify(historial));
+        const nombre = llegadas[i].mascota;
+        const historial = editor.mostrarHistorial(nombre);
+        historialesFinales[nombre] = historial;
+        console.log('- ' + nombre + ': ' + JSON.stringify(historial));
     }
 
     return {
         ordenAtencion: ordenAtencion,
+        promedioUrgencias: promedioUrgencias,
+        promedioGenerales: promedioGenerales,
         historialesFinales: historialesFinales,
-        recepcionVacia: siguienteEnVacia === null
+        recepcionVacia: intentoVacio === null,
+        errorCorregido: errorSimuladoYCorregido
     };
 }
 
@@ -145,5 +188,6 @@ if (require.main === module) {
 
 module.exports = {
     ejecutarSimulacion: ejecutarSimulacion,
-    formatearHora: formatearHora
+    formatearHora: formatearHora,
+    obtenerTurnosOriginales: obtenerTurnosOriginales
 };

@@ -1,93 +1,155 @@
-# Patitas Motor — Sistema de Gestión Veterinaria
+# Patitas v1.0 — Motor Clínico Veterinario
 
-Proyecto académico en Node.js que implementa estructuras de datos fundamentales (listas enlazadas, colas y pilas) para gestionar la recepción de mascotas, la atención por prioridad de urgencias y el historial clínico con soporte de deshacer y rehacer.
+## 1. Descripción general
 
-## Estructura de archivos
+**Patitas** es un proyecto académico desarrollado en Node.js para el programa de formación de Riwi. Modela el motor interno de una clínica veterinaria utilizando estructuras de datos propias (nodos, listas enlazadas simples, colas FIFO, pilas LIFO) y algoritmos iterativos y recursivos sin depender de librerías externas.
+
+## 2. Objetivo del proyecto
+
+Integrar los 12 MiniRetos del módulo de estructuras de datos y algoritmos en un sistema unificado (`Patitas v1.0`) capaz de:
+
+- Almacenar historiales clínicos en listas enlazadas propias.
+- Gestionar una sala de espera con prioridad de urgencias y turnos FIFO.
+- Permitir operaciones reversibles (`deshacer` y `rehacer`) sobre los historiales mediante pilas LIFO.
+- Administrar un catálogo jerárquico de servicios veterinarios mediante recursividad.
+- Validar la integridad de todas las estructuras mediante pruebas automatizadas y demostración integral.
+
+## 3. Estructura de archivos
 
 ```text
 patitas-motor/
+├── demo.js                                      # Demostración integral de 5 secciones (v1.0)
+├── README.MD                                    # Documentación general del proyecto
+├── bitacora.md                                  # Bitácora técnica de los 12 MiniRetos
+├── MATRIZ_CUMPLIMIENTO_RIWI.md                  # Matriz detallada requisito por requisito
+├── REPORTE_FINAL_PATITAS.md                     # Reporte de auditoría y lanzamiento
+├── documentacion/
+│   └── GUIA_PARA_CHATGPT_VACACIONES.md          # Guía de transferencia y estudio en vacaciones
 ├── src/
-│   ├── Nodo.js              # Nodo básico para listas enlazadas
-│   ├── ListaEnlazada.js     # Lista enlazada simple con inserción y recorrido
-│   ├── Cola.js              # Cola FIFO basada en arreglo
-│   ├── Recepcion.js         # Gestión de turnos (urgencias y consultas generales)
-│   ├── Pila.js              # Pila LIFO para historial de acciones
-│   ├── RegistroClinico.js   # Almacenamiento de historiales por mascota
-│   ├── Editor.js            # Controlador de agregar, eliminar, deshacer y rehacer
-│   └── simulacion.js        # Simulación completa de 7 atenciones (Minireto 8)
-├── pruebas/
-│   ├── nodos.js             # Prueba de nodos y costos
-│   ├── lista.js             # Pruebas de ListaEnlazada
-│   ├── Cola.js              # Prueba básica de Cola
-│   ├── recepcion.js         # Prueba básica de Recepcion
-│   ├── editor.js            # Prueba de Editor (deshacer/rehacer)
-│   └── pruebasAutomatizadas.js # Suite automatizada (5/5 pruebas)
-├── bitacora.md              # Bitácora de desarrollo y resultados
-└── README.MD                # Documentación principal del proyecto
+│   ├── estructuras/
+│   │   ├── Nodo.js                              # Nodo simple (dato, siguiente)
+│   │   ├── ListaEnlazada.js                     # Lista enlazada iterativa y recursiva
+│   │   ├── Cola.js                              # Cola FIFO basada en nodos (frente, final)
+│   │   └── Pila.js                              # Pila LIFO para historial de acciones
+│   ├── dominio/
+│   │   ├── RegistroClinico.js                   # Historiales independientes por mascota
+│   │   ├── Recepcion.js                         # Dos colas (urgencias y generales)
+│   │   ├── Editor.js                            # Controlador de deshacer y rehacer
+│   │   └── Catalogo.js                          # Catálogo anidado recursivo y facturación
+│   ├── reporte.js                               # Reporte de historiales y vacunación (v0.1)
+│   ├── simulacion.js                            # Simulación de recepción y atención (v0.2)
+│   └── plantilla.txt                            # Plantilla original del ejercicio de eliminación
+└── pruebas/
+    ├── nodos.js                                 # Prueba manual de nodos (MR1)
+    ├── lista.js                                 # Pruebas de inserción y recorrido (MR2)
+    ├── Cola.js                                  # Prueba básica de cola (MR5)
+    ├── recepcion.js                             # Prueba básica de recepción (MR6)
+    ├── editor.js                                # Prueba de 8 pasos de Editor (MR7)
+    ├── pruebasAutomatizadas.js                  # Suite automatizada de integración
+    ├── benchmarks.js                            # Mediciones reproducibles de 100.000 elementos
+    └── todo.js                                  # Batería completa de 13 suites OK/FALLA (v1.0)
 ```
 
-## Instrucciones de ejecución
+## 4. Tecnologías utilizadas
 
-### Ejecutar la simulación principal (Minireto 8)
+- **Entorno:** Node.js (CommonJS, módulos nativos `node:assert/strict`).
+- **Lenguaje:** JavaScript (ES6+: clases, métodos, callbacks, recursividad).
+- **Control de versiones:** Git.
+- **Dependencias externas:** Ninguna.
 
-```bash
-node src/simulacion.js
-```
+## 5. Estructuras de datos
 
-### Ejecutar las pruebas automatizadas
+- **`Nodo`:** Unidad básica con `dato` y referencia `siguiente` inicializada en `null`.
+- **`ListaEnlazada`:** Mantiene referencias `cabeza`, `cola` y contador `tamaño`/`tamano`. Soporta inserciones en $O(1)$, búsqueda, inserción intermedia, eliminación por condición y métodos recursivos.
+- **`Cola`:** Implementada directamente con `Nodo` (`frente`, `final`, `cantidad`) cumpliendo principio **FIFO** en $O(1)$ real.
+- **`Pila`:** Estructura **LIFO** (`elementos`) con `apilar`, `desapilar` y `verTope` en $O(1)$.
+- **Árbol de categorías (`Catalogo`):** Objetos jerárquicos con `nombre`, `servicios` y `subcategorias` recorridos recursivamente.
 
-```bash
-node pruebas/pruebasAutomatizadas.js
-```
+## 6. Funcionalidades disponibles
 
-### Ejecutar pruebas individuales
+1. Enlace manual y recorrido de atenciones clínicas (`Nodo`).
+2. Historiales clínicos independientes por mascota sobre listas enlazadas (`RegistroClinico` y `src/reporte.js`).
+3. Búsqueda de servicios/atenciones, inserción después de nodo y eliminación segura (`ListaEnlazada`).
+4. Cola de espera de turnos basada en nodos (`Cola`) y atención prioritaria de urgencias (`Recepcion`).
+5. Corrección de errores mediante `deshacer()` y `rehacer()` (`Editor`).
+6. Simulación cronológica completa de 7 mascotas con cálculo de esperas promedio (`src/simulacion.js`).
+7. Catálogo recursivo: conteo, listado, profundidad, búsqueda, ruta jerárquica, filtro por rango y paquete con descuento único del 10 % (`Catalogo`).
+8. Operaciones recursivas sobre historiales: `tamanoRecursivo`, `costoTotalRecursivo`, `buscarRecursivo`, `imprimirAlReves`.
 
-```bash
-node pruebas/nodos.js
-node pruebas/lista.js
-node pruebas/Cola.js
-node pruebas/recepcion.js
-node pruebas/editor.js
-```
+## 7. Requisitos de ejecución
 
-## Resultados reales de las pruebas
+- Node.js v18 o superior instalado en el sistema (verificado en Node.js v27.0.0-alpha).
+- Ejecutar los comandos desde la raíz del repositorio (`patitas-motor`).
 
-- `node pruebas/nodos.js`: ejecutada correctamente (total costo de atención: 275000).
-- `node pruebas/lista.js`: 7/7 verificaciones superadas (inserción al inicio, al final y recorrido).
-- `node pruebas/Cola.js`: ejecutada correctamente.
-- `node pruebas/recepcion.js`: ejecutada correctamente (5 mascotas atendidas y sala vacía `null`).
-- `node pruebas/editor.js`: ejecutada correctamente (agregar, eliminar, deshacer y rehacer).
-- `node pruebas/pruebasAutomatizadas.js`: **5/5 pruebas superadas**:
-  - Cola FIFO
-  - Prioridad de urgencias en Recepción
-  - Pila LIFO
-  - Deshacer y rehacer en Editor
-  - Integración de la simulación (7 atenciones, corrección con `deshacer()` y recepción vacía)
+## 8. Comandos para ejecutar
 
-## Explicación de FIFO y LIFO
+- **Demostración integral v1.0:**
+  ```bash
+  node demo.js
+  ```
+- **Simulación de recepción y atención (Minireto 6 y 8):**
+  ```bash
+  node src/simulacion.js
+  ```
+- **Reporte clínico v0.1 (Minireto 4):**
+  ```bash
+  node src/reporte.js
+  ```
 
-- **FIFO (First In, First Out — Primero en entrar, primero en salir):** Es el principio de las **colas** (`Cola.js`). El primer elemento que llega es el primero en ser atendido. En `Recepcion.js`, tanto la cola de urgencias como la cola general respetan FIFO internamente.
-- **LIFO (Last In, First Out — Último en entrar, primero en salir):** Es el principio de las **pilas** (`Pila.js`). El último elemento agregado es el primero en salir. Se utiliza en `Editor.js` para `pilaDeshacer` y `pilaRehacer`, permitiendo revertir o rehacer la acción más reciente.
+## 9. Instrucciones para las pruebas
 
-## Tabla comparativa: Listas enlazadas, Pilas y Colas
+- **Batería completa de pruebas v1.0 (13 suites):**
+  ```bash
+  node pruebas/todo.js
+  ```
+- **Pruebas individuales de cada módulo:**
+  ```bash
+  node pruebas/nodos.js
+  node pruebas/lista.js
+  node pruebas/Cola.js
+  node pruebas/recepcion.js
+  node pruebas/editor.js
+  node pruebas/pruebasAutomatizadas.js
+  ```
+- **Benchmarks de rendimiento (100.000 turnos/nodos):**
+  ```bash
+  node pruebas/benchmarks.js
+  ```
 
-| Característica | Lista Enlazada (`ListaEnlazada`) | Pila (`Pila`) | Cola (`Cola`) |
-| :--- | :--- | :--- | :--- |
-| **Principio de acceso** | Secuencial desde la cabeza | LIFO (por el tope) | FIFO (frente y final) |
-| **Inserción principal** | Inicio o final | `apilar` (al tope) | `enqueue` (al final) |
-| **Eliminación principal** | Por recorrido / referencia | `desapilar` (del tope) | `dequeue` (del frente) |
-| **Uso en Patitas** | Base de nodos y recorridos | Deshacer / Rehacer en `Editor` | Turnos en `Recepcion` |
+## 10. Ejemplos de resultados
 
-## Complejidad temporal de las operaciones principales
+- `node src/reporte.js`:
+  - Lola: 3 atenciones, costo acumulado `$275000`, última vacunación `02/02 - Vacunación`.
+  - Toby: 3 atenciones, costo acumulado `$265000`, última vacunación `sin registro`.
+  - Mía: 3 atenciones, costo acumulado `$280000`, última vacunación `12/04 - Vacunación antirrábica`.
+- `node src/simulacion.js`:
+  - Orden real de atención: `Toby` (08:00, espera 0 min) → `Luna` (08:20, espera 10 min) → `Kira` (08:40, espera 15 min) → `Rocky` (09:00, espera 0 min) → `Max` (09:20, espera 75 min) → `Simón` (09:40, espera 80 min) → `Nala` (10:00, espera 80 min).
+  - Espera promedio urgencias: `8.33 min`. Espera promedio generales: `58.75 min`.
+- `node demo.js` (Sección 5 — Facturación):
+  - Paquete completo bruto: `$780000`. Con descuento único del 10 %: `$702000`.
+- `node pruebas/todo.js`:
+  - `Total: 13 | OK: 13 | FALLA: 0`.
+- `node pruebas/benchmarks.js`:
+  - Cola basada en nodos (100.000 turnos): `31.46 ms` vs Arreglo `push`/`shift`: `11155.41 ms`.
+  - Lista 100.000 nodos: iterativo `2.25 ms` vs recursivo `RangeError: Maximum call stack size exceeded`.
 
-| Estructura | Operación | Complejidad |
-| :--- | :--- | :--- |
-| `ListaEnlazada` | `agregarAlInicio` / `agregarAlFinal` (con puntero `cola`) | $O(1)$ |
-| `ListaEnlazada` | `recorrer` / `aArreglo` | $O(n)$ |
-| `Cola` (sobre arreglo) | `enqueue` (`push`) | $O(1)$ amortizado |
-| `Cola` (sobre arreglo) | `dequeue` (`shift`) | $O(n)$ |
-| `Cola` (sobre arreglo) | `front` / `estaVacia` / `tamaño` | $O(1)$ |
-| `Pila` (sobre arreglo) | `apilar` (`push`) / `desapilar` (`pop`) / `verTope` | $O(1)$ |
-| `Recepcion` | `registrar` / `verSiguiente` / `tamaño` | $O(1)$ |
-| `Recepcion` | `llamarSiguiente` | $O(n)$ por `shift` en `Cola` |
-| `Editor` | `agregar` / `deshacer` / `rehacer` | $O(1)$ (o $O(n)$ si `RegistroClinico.eliminar` recorre el historial) |
+## 11. Tabla de complejidades
+
+| Estructura / Módulo | Operación | Complejidad Temporal | Complejidad Espacial Auxiliar |
+| :--- | :--- | :---: | :---: |
+| `ListaEnlazada` | `agregarAlInicio` / `agregarAlFinal` | $O(1)$ | $O(1)$ |
+| `ListaEnlazada` | `obtenerTamano` / `estaVacia` | $O(1)$ | $O(1)$ |
+| `ListaEnlazada` | `buscar` / `recorrer` / `insertarDespuesDe` | $O(n)$ | $O(1)$ |
+| `ListaEnlazada` | `eliminar` (incluso cola) | $O(n)$ | $O(1)$ |
+| `ListaEnlazada` | `tamanoRecursivo` / `costoTotalRecursivo` / `imprimirAlReves` | $O(n)$ | $O(n)$ (pila de llamadas) |
+| `Cola` (nodos) | `encolar` / `desencolar` / `verFrente` / `tamano` | $O(1)$ | $O(1)$ |
+| `Recepcion` | `registrarLlegada` / `llamarSiguiente` / `tamano` | $O(1)$ | $O(1)$ |
+| `Pila` | `apilar` / `desapilar` / `verTope` / `tamano` | $O(1)$ | $O(1)$ |
+| `Editor` | `agregar` / `deshacer` / `rehacer` | $O(1)$ o $O(n)$ (si elimina) | $O(1)$ |
+| `Catalogo` | `contarServicios` / `buscarServicio` / `precioPaquete` | $O(c + s)$ | $O(h)$ (profundidad del árbol) |
+
+## 12. Limitaciones conocidas
+
+1. **Desbordamiento de pila en recursividad lineal:** En Node.js, la pila de llamadas no soporta 100.000 llamadas recursivas encadenadas (`RangeError: Maximum call stack size exceeded`). Por ello, para historiales masivos en producción debe usarse la versión iterativa (`recorrer`).
+2. **Datos individuales de Toby y Mía en `src/reporte.js`:** Los desgloses de fechas y motivos de Toby y Mía fueron construidos para respetar exactamente los totales oficiales exigidos por Riwi (`$265.000` y `$280.000`) y comprobar el caso `sin registro` y búsqueda de última vacuna, ya que el repositorio inicial no incluía esos registros previos.
+3. **Eliminación en `Editor.deshacer()` por valor:** Al deshacer una operación `agregar`, se elimina la primera coincidencia en el historial; si una misma mascota tuviera dos atenciones con el mismo objeto por referencia o texto idéntico, eliminaría la primera aparición.

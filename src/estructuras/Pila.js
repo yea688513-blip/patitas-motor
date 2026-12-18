@@ -36,6 +36,10 @@ class Pila {
     tamaño() {
         return this.elementos.length;
     }
+
+    tamano() {
+        return this.elementos.length;
+    }
 }
 
 module.exports = Pila;

@@ -1,18 +1,22 @@
-const Pila = require('./Pila');
+const Pila = require('../estructuras/Pila');
 const RegistroClinico = require('./RegistroClinico');
 
 class Editor {
-    constructor() {
-        this.registro = new RegistroClinico();
+    constructor(registroExistente) {
+        if (registroExistente !== undefined && registroExistente !== null) {
+            this.registro = registroExistente;
+        } else {
+            this.registro = new RegistroClinico();
+        }
 
         this.pilaDeshacer = new Pila();
         this.pilaRehacer = new Pila();
     }
 
     agregar(mascota, atencion) {
-        this.registro.agregar(mascota, atencion);
+        this.registro.registrarAtencion(mascota, atencion);
 
-        let accion = {
+        const accion = {
             tipo: 'agregar',
             mascota: mascota,
             atencion: atencion
@@ -22,13 +26,13 @@ class Editor {
         this.pilaRehacer = new Pila();
     }
 
-    eliminar(mascota, atencion) {
-        let resultado = this.registro.eliminar(mascota, atencion);
+    eliminar(mascota, condicion) {
+        const resultado = this.registro.eliminar(mascota, condicion);
 
         if (resultado === null) {
             return null;
         } else {
-            let accion = {
+            const accion = {
                 tipo: 'eliminar',
                 mascota: mascota,
                 atencion: resultado.atencion,
@@ -47,11 +51,10 @@ class Editor {
             return null;
         }
 
-        let accion = this.pilaDeshacer.desapilar();
+        const accion = this.pilaDeshacer.desapilar();
 
         if (accion.tipo === 'agregar') {
             this.registro.eliminar(accion.mascota, accion.atencion);
-
         } else if (accion.tipo === 'eliminar') {
             this.registro.insertar(
                 accion.mascota,
@@ -70,11 +73,10 @@ class Editor {
             return null;
         }
 
-        let accion = this.pilaRehacer.desapilar();
+        const accion = this.pilaRehacer.desapilar();
 
         if (accion.tipo === 'agregar') {
-            this.registro.agregar(accion.mascota, accion.atencion);
-
+            this.registro.registrarAtencion(accion.mascota, accion.atencion);
         } else if (accion.tipo === 'eliminar') {
             this.registro.eliminar(accion.mascota, accion.atencion);
         }
