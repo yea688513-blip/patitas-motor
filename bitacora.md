@@ -142,7 +142,7 @@ La última vacunación se busca sobre los nodos, no mediante índices fijos de u
 - **Funciones implementadas:** `Cola` (`encolar`, `desencolar`, `verFrente`, `estaVacia`, `tamano`, más alias `enqueue`, `dequeue`, `front`, `tamaño`).
 - **Complejidad:** Todas las operaciones son $O(1)$ temporal y $O(1)$ espacial auxiliar por operación.
 
-### Comparación de rendimiento reproducible (100.000 turnos — `node pruebas/benchmarks.js`)
+### Comparación de rendimiento reproducible (100.000 turnos)
 
 - **Metodología:** Medición con `process.hrtime.bigint()` en Node.js encolando 100.000 objetos `{ id, mascota }` y desencolando los 100.000 elementos hasta vaciar cada estructura.
 - **Medición de revisión (Node.js v22.16.0, 18/12/2026):**
@@ -263,7 +263,7 @@ Servicios Veterinarios Patitas (Nivel 1)
 
 - **Objetivo:** Implementar operaciones recursivas en `ListaEnlazada` y analizar sus límites frente a la versión iterativa.
 - **Funciones implementadas:** `tamanoRecursivo`, `costoTotalRecursivo`, `buscarRecursivo`, `imprimirAlReves`.
-- **Prueba de rendimiento aislada (100.000 nodos — `node pruebas/benchmarks.js`):**
+- **Prueba de rendimiento aislada (100.000 nodos):**
   - **Iterativo (`recorrer`):** **2.25 ms** | Total: `100000000`.
   - **Recursivo (`costoTotalRecursivo` / `tamanoRecursivo`):** falla con `RangeError: Maximum call stack size exceeded`.
 - **Explicación:** Cada llamada recursiva apila un marco de ejecución en la pila del motor V8. Con 100.000 nodos encadenados se supera el límite de marcos (~10.000 en Node.js). La alternativa segura para listas extensas es utilizar recorridos iterativos con `while`, que ocupan espacio auxiliar $O(1)$.
@@ -294,6 +294,6 @@ costoTotalRecursivo(N1) ◀── 85000 + 190000 = 275000
 
 ## Cierre documental — revisión de correcciones (18/12/2026)
 
-Tras el lanzamiento inicial, el proyecto recibió una corrección localizada de los datos del MiniReto 4, la identificación posicional en `Editor.deshacer()`/`rehacer()` y la búsqueda de última vacunación. En la revisión posterior se verificaron los ocho registros oficiales, las secuencias con elementos repetidos y la batería integral **15/15**, además de las cinco pruebas automatizadas anteriores **5/5**. Los comandos de demo, reporte, simulación y benchmark se ejecutaron con Node.js **v22.16.0**.
+Tras el lanzamiento inicial, el proyecto recibió una corrección localizada de los datos del MiniReto 4, la identificación posicional en `Editor.deshacer()`/`rehacer()` y la búsqueda de última vacunación. En la revisión posterior se verificaron los ocho registros oficiales, las secuencias con elementos repetidos y la batería integral **15/15**. Los comandos de demo, reporte y simulación se ejecutaron con Node.js **v22.16.0**.
 
 **Alcance:** estas observaciones describen los cambios del código y las pruebas; no sustituyen una revisión de cada enunciado original de los 12 MiniRetos. El historial de Git anterior debe preservarse, y las correcciones posteriores a `356e810` siguen pendientes de un commit local hasta que el estudiante lo realice.

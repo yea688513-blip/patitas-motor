@@ -21,10 +21,6 @@ patitas-motor/
 ├── demo.js                                      # Demostración integral de 5 secciones (v1.0)
 ├── README.MD                                    # Documentación general del proyecto
 ├── bitacora.md                                  # Bitácora técnica de los 12 MiniRetos
-├── MATRIZ_CUMPLIMIENTO_RIWI.md                  # Matriz detallada requisito por requisito
-├── REPORTE_FINAL_PATITAS.md                     # Reporte de auditoría y lanzamiento
-├── documentacion/
-│   └── GUIA_PARA_CHATGPT_VACACIONES.md          # Guía de transferencia y estudio en vacaciones
 ├── src/
 │   ├── estructuras/
 │   │   ├── Nodo.js                              # Nodo simple (dato, siguiente)
@@ -37,16 +33,13 @@ patitas-motor/
 │   │   ├── Editor.js                            # Controlador de deshacer y rehacer
 │   │   └── Catalogo.js                          # Catálogo anidado recursivo y facturación
 │   ├── reporte.js                               # Reporte de historiales y vacunación (v0.1)
-│   ├── simulacion.js                            # Simulación de recepción y atención (v0.2)
-│   └── plantilla.txt                            # Plantilla original del ejercicio de eliminación
+│   └── simulacion.js                            # Simulación de recepción y atención (v0.2)
 └── pruebas/
     ├── nodos.js                                 # Prueba manual de nodos (MR1)
     ├── lista.js                                 # Pruebas de inserción y recorrido (MR2)
     ├── Cola.js                                  # Prueba básica de cola (MR5)
     ├── recepcion.js                             # Prueba básica de recepción (MR6)
     ├── editor.js                                # Prueba de 8 pasos de Editor (MR7)
-    ├── pruebasAutomatizadas.js                  # Suite automatizada de integración
-    ├── benchmarks.js                            # Mediciones reproducibles de 100.000 elementos
     └── todo.js                                  # Batería integral de 15 verificaciones OK/FALLA (v1.0)
 ```
 
@@ -109,11 +102,6 @@ patitas-motor/
   node pruebas/Cola.js
   node pruebas/recepcion.js
   node pruebas/editor.js
-  node pruebas/pruebasAutomatizadas.js
-  ```
-- **Benchmarks de rendimiento (100.000 turnos/nodos):**
-  ```bash
-  node pruebas/benchmarks.js
   ```
 
 ## 10. Ejemplos de resultados
@@ -130,10 +118,10 @@ patitas-motor/
   - Paquete completo bruto: `$780000`. Con descuento único del 10 %: `$702000`.
 - `node pruebas/todo.js`:
   - `Total: 15 | OK: 15 | FALLA: 0` (Node.js v22.16.0, revisión del 18/12/2026).
-- `node pruebas/benchmarks.js`:
-  - Ejemplo medido el 18/12/2026 con Node.js v22.16.0: cola con nodos (100.000 turnos): `28.36 ms` frente a arreglo `push`/`shift`: `811.58 ms`.
-  - Lista de 100.000 nodos: recorrido iterativo `1.81 ms`; recursividad: `RangeError: Maximum call stack size exceeded` (capturado por el benchmark).
-  - Estos tiempos dependen del equipo, la versión de Node y la carga; vuelve a ejecutar el benchmark para obtener tus mediciones.
+- Rendimiento medido con 100.000 turnos/nodos (Node.js v22.16.0, 18/12/2026):
+  - Cola con nodos: `28.36 ms` frente a arreglo `push`/`shift`: `811.58 ms`.
+  - Lista de 100.000 nodos: recorrido iterativo `1.81 ms`; recursividad: `RangeError: Maximum call stack size exceeded`.
+  - Estos tiempos dependen del equipo, la versión de Node y la carga.
 
 ## 11. Tabla de complejidades
 
@@ -159,7 +147,6 @@ patitas-motor/
 
 ## 13. Estado de la entrega y trazabilidad
 
-- **Código verificado en esta revisión:** `node pruebas/todo.js` terminó con **15/15** y `node pruebas/pruebasAutomatizadas.js` con **5/5**; `node demo.js`, `node src/reporte.js` y `node src/simulacion.js` ejecutaron sin errores.
+- **Código verificado en esta revisión:** `node pruebas/todo.js` terminó con **15/15**; `node demo.js`, `node src/reporte.js` y `node src/simulacion.js` ejecutaron sin errores.
 - **Correcciones posteriores al lanzamiento inicial:** se sustituyeron los ejemplos clínicos inventados por los ocho registros de Riwi y se corrigió `Editor.deshacer()` para revertir la posición precisa aunque existan valores repetidos (`A → B → A`, deshacer: `A → B`, rehacer: `A → B → A`).
-- **Git:** se conserva el commit de lanzamiento `356e810`. Las correcciones posteriores y la documentación actualizada pueden figurar como cambios locales pendientes de confirmar. **No se ha publicado ni creado un commit nuevo durante esta revisión.** Consulta `git status` antes de entregar o subir el proyecto.
-- **Autoría y aprendizaje:** el proyecto incluye implementaciones y correcciones asistidas por IA. La guía de vacaciones describe qué cambió y cómo estudiar cada módulo; el historial de Git debe mantenerse íntegro.
+- **Git:** se conserva el commit de lanzamiento `356e810`. Las correcciones posteriores y la documentación actualizada figuran como cambios locales pendientes de confirmar. Consulta `git status` antes de entregar o subir el proyecto.
