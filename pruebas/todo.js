@@ -121,20 +121,76 @@ probar('MR3: ListaEnlazada eliminar cubre los 6 casos límite sin romper referen
     assert.equal(lista.obtenerTamano(), 1);
 });
 
-probar('MR4: RegistroClinico usa ListaEnlazada y reporte calcula totales y última vacunación', function () {
+probar('MR4: RegistroClinico usa ListaEnlazada y reporte verifica las 8 atenciones oficiales de Riwi', function () {
     const registro = crearRegistroInicial();
     const listaLola = registro.obtenerLista('Lola');
     const listaToby = registro.obtenerLista('Toby');
     const listaMia = registro.obtenerLista('Mía');
 
     assert.equal(listaLola instanceof ListaEnlazada, true);
+    assert.equal(listaToby instanceof ListaEnlazada, true);
+    assert.equal(listaMia instanceof ListaEnlazada, true);
+
+    assert.deepEqual(listaLola.aArreglo(), [
+        { fecha: '02/02', motivo: 'Vacunación anual', veterinario: 'Dra. Ríos', costo: 85000 },
+        { fecha: '15/03', motivo: 'Control de peso', veterinario: 'Dr. Gómez', costo: 40000 },
+        { fecha: '20/05', motivo: 'Limpieza dental', veterinario: 'Dra. Ríos', costo: 150000 }
+    ]);
+    assert.deepEqual(listaToby.aArreglo(), [
+        { fecha: '10/01', motivo: 'Consulta por cojera', veterinario: 'Dr. Gómez', costo: 60000 },
+        { fecha: '12/01', motivo: 'Radiografía de pata', veterinario: 'Dr. Gómez', costo: 120000 },
+        { fecha: '05/04', motivo: 'Vacunación anual', veterinario: 'Dra. Ríos', costo: 85000 }
+    ]);
+    assert.deepEqual(listaMia.aArreglo(), [
+        { fecha: '18/02', motivo: 'Esterilización', veterinario: 'Dra. Ríos', costo: 280000 },
+        { fecha: '25/02', motivo: 'Control posquirúrgico', veterinario: 'Dra. Ríos', costo: 0 }
+    ]);
+
+    const totalAtenciones = listaLola.obtenerTamano() + listaToby.obtenerTamano() + listaMia.obtenerTamano();
+    assert.equal(totalAtenciones, 8);
+    assert.equal(listaLola.obtenerTamano(), 3);
+    assert.equal(listaToby.obtenerTamano(), 3);
+    assert.equal(listaMia.obtenerTamano(), 2);
+
     assert.equal(listaLola.costoTotalRecursivo(), 275000);
     assert.equal(listaToby.costoTotalRecursivo(), 265000);
     assert.equal(listaMia.costoTotalRecursivo(), 280000);
 
-    assert.equal(buscarUltimaVacunacion(listaLola), '02/02 - Vacunación');
-    assert.equal(buscarUltimaVacunacion(listaToby), 'sin registro');
-    assert.equal(buscarUltimaVacunacion(listaMia), '12/04 - Vacunación antirrábica');
+    assert.equal(buscarUltimaVacunacion(listaLola), '02/02 - Vacunación anual');
+    assert.equal(buscarUltimaVacunacion(listaToby), '05/04 - Vacunación anual');
+    assert.equal(buscarUltimaVacunacion(listaMia), 'sin registro');
+});
+
+probar('MR4 (Búsqueda): buscarUltimo y casos límite de última vacunación', function () {
+    assert.equal(buscarUltimaVacunacion(null), 'sin registro');
+
+    const sinHistorial = new ListaEnlazada();
+    assert.equal(buscarUltimaVacunacion(sinHistorial), 'sin registro');
+
+    const sinVacunas = new ListaEnlazada();
+    sinVacunas.agregarAlFinal({ fecha: '10/01', motivo: 'Consulta por cojera', veterinario: 'Dr. Gómez', costo: 60000 });
+    sinVacunas.agregarAlFinal({ fecha: '12/01', motivo: 'Radiografía de pata', veterinario: 'Dr. Gómez', costo: 120000 });
+    assert.equal(buscarUltimaVacunacion(sinVacunas), 'sin registro');
+
+    const unaVacuna = new ListaEnlazada();
+    unaVacuna.agregarAlFinal({ fecha: '05/04', motivo: 'Vacunación anual', veterinario: 'Dra. Ríos', costo: 85000 });
+    assert.equal(buscarUltimaVacunacion(unaVacuna), '05/04 - Vacunación anual');
+
+    const variasEnOrden = new ListaEnlazada();
+    variasEnOrden.agregarAlFinal({ fecha: '02/02', motivo: 'Vacunación triple', veterinario: 'Dra. Ríos', costo: 95000 });
+    variasEnOrden.agregarAlFinal({ fecha: '15/03', motivo: 'Control de peso', veterinario: 'Dr. Gómez', costo: 40000 });
+    variasEnOrden.agregarAlFinal({ fecha: '05/04', motivo: 'Vacunación anual', veterinario: 'Dra. Ríos', costo: 85000 });
+    variasEnOrden.agregarAlFinal({ fecha: '20/05', motivo: 'Limpieza dental', veterinario: 'Dra. Ríos', costo: 150000 });
+
+    assert.equal(variasEnOrden.buscar(function (a) { return a.motivo.indexOf('Vacunación') !== -1; }).fecha, '02/02');
+    assert.equal(variasEnOrden.buscarUltimo(function (a) { return a.motivo.indexOf('Vacunación') !== -1; }).fecha, '05/04');
+    assert.equal(buscarUltimaVacunacion(variasEnOrden), '05/04 - Vacunación anual');
+
+    const desordenadasPorFecha = new ListaEnlazada();
+    desordenadasPorFecha.agregarAlFinal({ fecha: '10/06', motivo: 'Vacunación refuerzo', veterinario: 'Dra. Ríos', costo: 85000 });
+    desordenadasPorFecha.agregarAlFinal({ fecha: '12/06', motivo: 'Control general', veterinario: 'Dr. Gómez', costo: 40000 });
+    desordenadasPorFecha.agregarAlFinal({ fecha: '03/02', motivo: 'Vacunación previa', veterinario: 'Dra. Ríos', costo: 80000 });
+    assert.equal(buscarUltimaVacunacion(desordenadasPorFecha), '10/06 - Vacunación refuerzo');
 });
 
 probar('MR5: Cola FIFO basada en nodos limpia frente y final al quedar vacía', function () {
@@ -207,6 +263,54 @@ probar('MR7: Pila LIFO y Editor ejecutan la secuencia obligatoria de 8 pasos', f
     assert.equal(editor.rehacer(), null);
     assert.deepEqual(editor.mostrarHistorial('Firulais'), ['A', 'B', 'C']);
     assert.equal(editor.registro.obtenerLista('Firulais').obtenerTamano(), 3);
+});
+
+probar('MR7 (Regresión duplicados): Editor deshace y rehace correctamente con valores y objetos repetidos', function () {
+    const editor = new Editor();
+
+    editor.agregar('Max', 'A');
+    editor.agregar('Max', 'B');
+    editor.agregar('Max', 'A');
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['A', 'B', 'A']);
+
+    editor.deshacer();
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['A', 'B']);
+    assert.equal(editor.registro.obtenerLista('Max').cola.dato, 'B');
+    assert.equal(editor.registro.obtenerLista('Max').obtenerTamano(), 2);
+
+    editor.rehacer();
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['A', 'B', 'A']);
+    assert.equal(editor.registro.obtenerLista('Max').cola.dato, 'A');
+    assert.equal(editor.registro.obtenerLista('Max').obtenerTamano(), 3);
+
+    editor.eliminar('Max', 'A');
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['B', 'A']);
+    assert.equal(editor.registro.obtenerLista('Max').cabeza.dato, 'B');
+
+    editor.deshacer();
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['A', 'B', 'A']);
+    assert.equal(editor.registro.obtenerLista('Max').cabeza.dato, 'A');
+
+    editor.rehacer();
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['B', 'A']);
+
+    const atencion1 = { motivo: 'Control', costo: 40000 };
+    const atencion2 = { motivo: 'Vacuna', costo: 85000 };
+    const atencion3 = { motivo: 'Control', costo: 40000 };
+
+    editor.agregar('Luna', atencion1);
+    editor.agregar('Luna', atencion2);
+    editor.agregar('Luna', atencion3);
+    editor.agregar('Luna', atencion1);
+
+    editor.deshacer();
+    assert.deepEqual(editor.mostrarHistorial('Luna'), [atencion1, atencion2, atencion3]);
+
+    editor.deshacer();
+    assert.deepEqual(editor.mostrarHistorial('Luna'), [atencion1, atencion2]);
+
+    editor.rehacer();
+    assert.deepEqual(editor.mostrarHistorial('Luna'), [atencion1, atencion2, atencion3]);
 });
 
 probar('MR8: Simulación completa integra 7 turnos originales, horarios, promedios y deshacer', function () {

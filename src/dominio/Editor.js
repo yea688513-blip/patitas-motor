@@ -14,12 +14,13 @@ class Editor {
     }
 
     agregar(mascota, atencion) {
-        this.registro.registrarAtencion(mascota, atencion);
+        const posicion = this.registro.registrarAtencion(mascota, atencion);
 
         const accion = {
             tipo: 'agregar',
             mascota: mascota,
-            atencion: atencion
+            atencion: atencion,
+            posicion: posicion
         };
 
         this.pilaDeshacer.apilar(accion);
@@ -54,7 +55,7 @@ class Editor {
         const accion = this.pilaDeshacer.desapilar();
 
         if (accion.tipo === 'agregar') {
-            this.registro.eliminar(accion.mascota, accion.atencion);
+            this.registro.eliminarEnPosicion(accion.mascota, accion.posicion);
         } else if (accion.tipo === 'eliminar') {
             this.registro.insertar(
                 accion.mascota,
@@ -76,9 +77,13 @@ class Editor {
         const accion = this.pilaRehacer.desapilar();
 
         if (accion.tipo === 'agregar') {
-            this.registro.registrarAtencion(accion.mascota, accion.atencion);
+            this.registro.insertar(
+                accion.mascota,
+                accion.atencion,
+                accion.posicion
+            );
         } else if (accion.tipo === 'eliminar') {
-            this.registro.eliminar(accion.mascota, accion.atencion);
+            this.registro.eliminarEnPosicion(accion.mascota, accion.posicion);
         }
 
         this.pilaDeshacer.apilar(accion);

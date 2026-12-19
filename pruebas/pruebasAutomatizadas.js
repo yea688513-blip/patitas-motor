@@ -89,6 +89,14 @@ verificar('Editor: deshacer y rehacer agregan, eliminan y restauran historiales 
     editor.agregar('Firulais', 'Limpieza dental');
     assert.equal(editor.rehacer(), null);
     assert.deepEqual(editor.mostrarHistorial('Firulais'), ['Vacunación', 'Control médico', 'Limpieza dental']);
+
+    editor.agregar('Max', 'A');
+    editor.agregar('Max', 'B');
+    editor.agregar('Max', 'A');
+    editor.deshacer();
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['A', 'B']);
+    editor.rehacer();
+    assert.deepEqual(editor.mostrarHistorial('Max'), ['A', 'B', 'A']);
 });
 
 verificar('Simulación: 7 atenciones, prioridad de urgencias, corrección con deshacer y recepción vacía', function () {

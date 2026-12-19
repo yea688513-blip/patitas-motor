@@ -66,3 +66,14 @@ if (resultado === null) {
 }
 
 mostrarEstado();
+
+console.log('9. Regresión valores repetidos: A -> B -> A -> deshacer -> rehacer');
+const editorRepetidos = new Editor();
+editorRepetidos.agregar('Max', 'A');
+editorRepetidos.agregar('Max', 'B');
+editorRepetidos.agregar('Max', 'A');
+console.log('Inicial:', editorRepetidos.mostrarHistorial('Max'));
+editorRepetidos.deshacer();
+console.log('Después de deshacer:', editorRepetidos.mostrarHistorial('Max'));
+editorRepetidos.rehacer();
+console.log('Después de rehacer:', editorRepetidos.mostrarHistorial('Max'));

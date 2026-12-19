@@ -63,6 +63,20 @@ class ListaEnlazada {
         return null;
     }
 
+    buscarUltimo(condicion) {
+        let actual = this.cabeza;
+        let ultimoEncontrado = null;
+
+        while (actual !== null) {
+            if (this._cumpleCondicion(actual.dato, condicion)) {
+                ultimoEncontrado = actual.dato;
+            }
+            actual = actual.siguiente;
+        }
+
+        return ultimoEncontrado;
+    }
+
     insertarDespuesDe(condicion, dato) {
         let actual = this.cabeza;
 
@@ -156,6 +170,43 @@ class ListaEnlazada {
         nuevoNodo.siguiente = anterior.siguiente;
         anterior.siguiente = nuevoNodo;
         this.tamaño++;
+    }
+
+    eliminarEnPosicion(posicion) {
+        if (this.estaVacia() || posicion < 0 || posicion >= this.tamaño) {
+            return null;
+        }
+
+        let anterior = null;
+        let actual = this.cabeza;
+        let indice = 0;
+
+        while (actual !== null && indice < posicion) {
+            anterior = actual;
+            actual = actual.siguiente;
+            indice++;
+        }
+
+        if (actual === null) {
+            return null;
+        }
+
+        if (anterior === null) {
+            this.cabeza = actual.siguiente;
+            if (this.cabeza === null) {
+                this.cola = null;
+            }
+        } else {
+            anterior.siguiente = actual.siguiente;
+            if (actual === this.cola) {
+                this.cola = anterior;
+            }
+        }
+
+        actual.siguiente = null;
+        this.tamaño--;
+
+        return actual.dato;
     }
 
     recorrer(callback) {

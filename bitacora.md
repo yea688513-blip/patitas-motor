@@ -106,8 +106,23 @@ Después: cabeza ──▶ [ A ] ──▶ [ B ] ──▶ null
 
 - **Objetivo:** Administrar historiales independientes por mascota mediante `ListaEnlazada` y generar el reporte clínico.
 - **Funciones implementadas:** `RegistroClinico` (`registrarAtencion`, `agregar`, `eliminar`, `insertar`, `consultar`, `obtenerLista`, `obtenerMascotas`) y `src/reporte.js` (`crearRegistroInicial`, `buscarUltimaVacunacion`, `generarReporte`).
-- **Prueba:** `node src/reporte.js` -> Lola (`$275000`, vacuna `02/02`), Toby (`$265000`, `sin registro`), Mía (`$280000`, última vacuna `12/04 - Vacunación antirrábica`).
-- **Dificultades y hallazgos:** Inicialmente `RegistroClinico.js` usaba arreglos simples `[]`; fue refactorizado a `ListaEnlazada` real.
+- **Prueba actualizada:** `node src/reporte.js` -> Lola (3 atenciones, `$275000`, `02/02 - Vacunación anual`), Toby (3, `$265000`, `05/04 - Vacunación anual`), Mía (2, `$280000`, `sin registro`).
+- **Dificultades y hallazgos:** Inicialmente `RegistroClinico.js` usaba arreglos simples `[]`; fue refactorizado a `ListaEnlazada`. Una primera implementación del reporte utilizó datos clínicos no oficiales para Toby y Mía; en la corrección posterior se reemplazaron por las ocho atenciones originales del material de Riwi, contrastadas campo por campo en `pruebas/todo.js`.
+
+### Ocho atenciones del material de Riwi (MiniReto 4)
+
+| Mascota | Fecha | Motivo | Veterinario | Costo |
+| :--- | :--- | :--- | :--- | ---: |
+| Lola | 02/02 | Vacunación anual | Dra. Ríos | $85.000 |
+| Lola | 15/03 | Control de peso | Dr. Gómez | $40.000 |
+| Lola | 20/05 | Limpieza dental | Dra. Ríos | $150.000 |
+| Toby | 10/01 | Consulta por cojera | Dr. Gómez | $60.000 |
+| Toby | 12/01 | Radiografía de pata | Dr. Gómez | $120.000 |
+| Toby | 05/04 | Vacunación anual | Dra. Ríos | $85.000 |
+| Mía | 18/02 | Esterilización | Dra. Ríos | $280.000 |
+| Mía | 25/02 | Control posquirúrgico | Dra. Ríos | $0 |
+
+La última vacunación se busca sobre los nodos, no mediante índices fijos de un arreglo. En los casos con varias vacunas se identifica la fecha más reciente representada como `DD/MM` dentro de los datos de ejemplo; no hay año.
 
 ### Tabla comparativa: Lista Enlazada vs Arreglo
 
@@ -130,9 +145,10 @@ Después: cabeza ──▶ [ A ] ──▶ [ B ] ──▶ null
 ### Comparación de rendimiento reproducible (100.000 turnos — `node pruebas/benchmarks.js`)
 
 - **Metodología:** Medición con `process.hrtime.bigint()` en Node.js encolando 100.000 objetos `{ id, mascota }` y desencolando los 100.000 elementos hasta vaciar cada estructura.
-- **Resultados medidos:**
-  - `Cola` basada en nodos (`encolar` + `desencolar`): **31.46 ms**
-  - Arreglo (`push` + `shift`): **11155.41 ms** (~11.16 segundos)
+- **Medición de revisión (Node.js v22.16.0, 18/12/2026):**
+  - `Cola` basada en nodos (`encolar` + `desencolar`): **28.36 ms**.
+  - Arreglo (`push` + `shift`): **811.58 ms**.
+  - La medición histórica del primer lanzamiento fue **31.46 ms** frente a **11155.41 ms** en otro entorno; no debe confundirse con un resultado universal.
 - **Análisis:** Aunque ambos ejecutan $n = 100.000$ turnos, la cola por nodos hace $O(1)$ por operación ($O(n)$ total), mientras que `Array.shift()` desplaza todos los elementos restantes en cada extracción ($O(n)$ por extracción, $O(n^2)$ total).
 - **Limitaciones de la medición:** Una única corrida en tiempo de pared puede variar según carga del sistema operativo o recolección de basura del motor V8; por eso el tiempo medido sirve para evidenciar la tendencia asintótica, no para sustituir el análisis teórico Big O.
 
@@ -178,6 +194,14 @@ Después: cabeza ──▶ [ A ] ──▶ [ B ] ──▶ null
 6. **Rehacer:** `Historial: [A, B]` | `pilaDeshacer: [+A, +B]` | `pilaRehacer: [-A@0]`
 7. **Agregar C (`Limpieza dental`):** `Historial: [A, B, C]` | `pilaDeshacer: [+A, +B, +C]` | `pilaRehacer: []` *(se limpia al hacer acción nueva)*
 8. **Intentar Rehacer:** devuelve `null` (`Historial` permanece `[A, B, C]`).
+
+### Regresión posterior: acciones sobre valores repetidos (corrección verificada)
+
+- **Problema anterior:** con un historial `[A, B, A]`, `deshacer()` quitaba la primera `A` al buscar por valor y dejaba `[B, A]`. Esto **ya no ocurre**.
+- **Corrección:** al registrar la acción, `Editor` guarda la `posicion`; `RegistroClinico` y `ListaEnlazada` ofrecen `eliminarEnPosicion` / `insertarEnPosicion` para revertir o recuperar exactamente la aparición afectada. Los métodos públicos `buscar` y `eliminar` siguen teniendo su contrato original.
+- **Prueba:** `A → B → A` → deshacer → `[A, B]` → rehacer → `[A, B, A]`. También se comprueban operaciones nuevas después de deshacer, que vacían la pila de rehacer.
+- **Para estudiar:** diferenciar *igualdad de datos* e *identidad/posición del nodo*. Dos atenciones pueden tener el mismo contenido; el editor necesita saber cuál operación está revirtiendo.
+- **Nota de uso:** si se modifica la lista por fuera del editor entre acciones, las posiciones históricas podrían dejar de ser válidas. Las operaciones administradas por `Editor` están cubiertas por las pruebas de regresión.
 
 ---
 
@@ -264,6 +288,12 @@ costoTotalRecursivo(N1) ◀── 85000 + 190000 = 275000
 
 ## MiniReto 12 — Patitas v1.0: Lanzamiento *(Implementación v1.0)*
 
-- **Objetivo:** Reorganizar el código en `src/estructuras/` y `src/dominio/`, crear `demo.js` (5 secciones), crear `pruebas/todo.js` (13 suites OK/FALLA) y completar toda la documentación técnica y educativa.
-- **Pruebas finales ejecutadas:** `node demo.js` y `node pruebas/todo.js` (`Total: 13 | OK: 13 | FALLA: 0`).
+- **Objetivo:** Reorganizar el código en `src/estructuras/` y `src/dominio/`, crear `demo.js` (5 secciones), crear `pruebas/todo.js` (15 verificaciones OK/FALLA en la revisión actual) y completar toda la documentación técnica y educativa.
+- **Pruebas finales ejecutadas:** `node demo.js` y `node pruebas/todo.js` (`Total: 15 | OK: 15 | FALLA: 0`, Node.js v22.16.0, 18/12/2026).
 - **Conclusión:** El motor Patitas v1.0 integra estructuras de datos propias, simulación clínica, control reversible, recursividad sobre árboles y listas, y documentación completa lista para entrega y estudio.
+
+## Cierre documental — revisión de correcciones (18/12/2026)
+
+Tras el lanzamiento inicial, el proyecto recibió una corrección localizada de los datos del MiniReto 4, la identificación posicional en `Editor.deshacer()`/`rehacer()` y la búsqueda de última vacunación. En la revisión posterior se verificaron los ocho registros oficiales, las secuencias con elementos repetidos y la batería integral **15/15**, además de las cinco pruebas automatizadas anteriores **5/5**. Los comandos de demo, reporte, simulación y benchmark se ejecutaron con Node.js **v22.16.0**.
+
+**Alcance:** estas observaciones describen los cambios del código y las pruebas; no sustituyen una revisión de cada enunciado original de los 12 MiniRetos. El historial de Git anterior debe preservarse, y las correcciones posteriores a `356e810` siguen pendientes de un commit local hasta que el estudiante lo realice.

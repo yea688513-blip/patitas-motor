@@ -11,10 +11,11 @@ class RegistroClinico {
         }
 
         this.historiales[mascota].agregarAlFinal(atencion);
+        return this.historiales[mascota].obtenerTamano() - 1;
     }
 
     agregar(mascota, atencion) {
-        this.registrarAtencion(mascota, atencion);
+        return this.registrarAtencion(mascota, atencion);
     }
 
     eliminar(mascota, condicion) {
@@ -32,6 +33,14 @@ class RegistroClinico {
             atencion: resultado.dato,
             posicion: resultado.posicion
         };
+    }
+
+    eliminarEnPosicion(mascota, posicion) {
+        if (this.historiales[mascota] === undefined) {
+            return null;
+        }
+
+        return this.historiales[mascota].eliminarEnPosicion(posicion);
     }
 
     insertar(mascota, atencion, posicion) {

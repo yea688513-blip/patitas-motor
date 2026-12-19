@@ -47,7 +47,7 @@ patitas-motor/
     ├── editor.js                                # Prueba de 8 pasos de Editor (MR7)
     ├── pruebasAutomatizadas.js                  # Suite automatizada de integración
     ├── benchmarks.js                            # Mediciones reproducibles de 100.000 elementos
-    └── todo.js                                  # Batería completa de 13 suites OK/FALLA (v1.0)
+    └── todo.js                                  # Batería integral de 15 verificaciones OK/FALLA (v1.0)
 ```
 
 ## 4. Tecnologías utilizadas
@@ -78,7 +78,7 @@ patitas-motor/
 
 ## 7. Requisitos de ejecución
 
-- Node.js v18 o superior instalado en el sistema (verificado en Node.js v27.0.0-alpha).
+- Node.js v18 o superior instalado en el sistema (pruebas de esta revisión realizadas en Node.js v22.16.0).
 - Ejecutar los comandos desde la raíz del repositorio (`patitas-motor`).
 
 ## 8. Comandos para ejecutar
@@ -98,7 +98,7 @@ patitas-motor/
 
 ## 9. Instrucciones para las pruebas
 
-- **Batería completa de pruebas v1.0 (13 suites):**
+- **Batería integral de pruebas v1.0 (15 verificaciones):**
   ```bash
   node pruebas/todo.js
   ```
@@ -119,19 +119,21 @@ patitas-motor/
 ## 10. Ejemplos de resultados
 
 - `node src/reporte.js`:
-  - Lola: 3 atenciones, costo acumulado `$275000`, última vacunación `02/02 - Vacunación`.
-  - Toby: 3 atenciones, costo acumulado `$265000`, última vacunación `sin registro`.
-  - Mía: 3 atenciones, costo acumulado `$280000`, última vacunación `12/04 - Vacunación antirrábica`.
+  - Lola: 3 atenciones, costo acumulado `$275000`, última vacunación `02/02 - Vacunación anual`.
+  - Toby: 3 atenciones, costo acumulado `$265000`, última vacunación `05/04 - Vacunación anual`.
+  - Mía: 2 atenciones, costo acumulado `$280000`, última vacunación `sin registro`.
+  - Los tres historiales contienen las 8 atenciones originales; la prueba integral compara fecha, motivo, veterinario y costo de cada atención.
 - `node src/simulacion.js`:
   - Orden real de atención: `Toby` (08:00, espera 0 min) → `Luna` (08:20, espera 10 min) → `Kira` (08:40, espera 15 min) → `Rocky` (09:00, espera 0 min) → `Max` (09:20, espera 75 min) → `Simón` (09:40, espera 80 min) → `Nala` (10:00, espera 80 min).
   - Espera promedio urgencias: `8.33 min`. Espera promedio generales: `58.75 min`.
 - `node demo.js` (Sección 5 — Facturación):
   - Paquete completo bruto: `$780000`. Con descuento único del 10 %: `$702000`.
 - `node pruebas/todo.js`:
-  - `Total: 13 | OK: 13 | FALLA: 0`.
+  - `Total: 15 | OK: 15 | FALLA: 0` (Node.js v22.16.0, revisión del 18/12/2026).
 - `node pruebas/benchmarks.js`:
-  - Cola basada en nodos (100.000 turnos): `31.46 ms` vs Arreglo `push`/`shift`: `11155.41 ms`.
-  - Lista 100.000 nodos: iterativo `2.25 ms` vs recursivo `RangeError: Maximum call stack size exceeded`.
+  - Ejemplo medido el 18/12/2026 con Node.js v22.16.0: cola con nodos (100.000 turnos): `28.36 ms` frente a arreglo `push`/`shift`: `811.58 ms`.
+  - Lista de 100.000 nodos: recorrido iterativo `1.81 ms`; recursividad: `RangeError: Maximum call stack size exceeded` (capturado por el benchmark).
+  - Estos tiempos dependen del equipo, la versión de Node y la carga; vuelve a ejecutar el benchmark para obtener tus mediciones.
 
 ## 11. Tabla de complejidades
 
@@ -151,5 +153,13 @@ patitas-motor/
 ## 12. Limitaciones conocidas
 
 1. **Desbordamiento de pila en recursividad lineal:** En Node.js, la pila de llamadas no soporta 100.000 llamadas recursivas encadenadas (`RangeError: Maximum call stack size exceeded`). Por ello, para historiales masivos en producción debe usarse la versión iterativa (`recorrer`).
-2. **Datos individuales de Toby y Mía en `src/reporte.js`:** Los desgloses de fechas y motivos de Toby y Mía fueron construidos para respetar exactamente los totales oficiales exigidos por Riwi (`$265.000` y `$280.000`) y comprobar el caso `sin registro` y búsqueda de última vacuna, ya que el repositorio inicial no incluía esos registros previos.
-3. **Eliminación en `Editor.deshacer()` por valor:** Al deshacer una operación `agregar`, se elimina la primera coincidencia en el historial; si una misma mascota tuviera dos atenciones con el mismo objeto por referencia o texto idéntico, eliminaría la primera aparición.
+2. **Fechas de referencia:** Las fechas clínicas se expresan como `DD/MM` (sin año); `buscarUltimaVacunacion` compara día y mes de los datos de ejemplo, sin gestionar varios años ni validar todas las fechas de calendario.
+3. **Edición externa:** Las pilas de `Editor` registran las operaciones hechas mediante sus métodos. Si otro componente altera directamente un historial entre `agregar` y `deshacer`, las posiciones almacenadas podrían dejar de representar el estado esperado. Las acciones ordinarias administradas por el editor, incluso con datos repetidos, se verificaron con pruebas específicas.
+4. **Origen de los registros del MiniReto 4:** Una versión anterior contenía datos inventados para Toby y Mía, posteriormente sustituidos por las ocho atenciones del material de Riwi. Esta desviación quedó corregida; no es una limitación vigente.
+
+## 13. Estado de la entrega y trazabilidad
+
+- **Código verificado en esta revisión:** `node pruebas/todo.js` terminó con **15/15** y `node pruebas/pruebasAutomatizadas.js` con **5/5**; `node demo.js`, `node src/reporte.js` y `node src/simulacion.js` ejecutaron sin errores.
+- **Correcciones posteriores al lanzamiento inicial:** se sustituyeron los ejemplos clínicos inventados por los ocho registros de Riwi y se corrigió `Editor.deshacer()` para revertir la posición precisa aunque existan valores repetidos (`A → B → A`, deshacer: `A → B`, rehacer: `A → B → A`).
+- **Git:** se conserva el commit de lanzamiento `356e810`. Las correcciones posteriores y la documentación actualizada pueden figurar como cambios locales pendientes de confirmar. **No se ha publicado ni creado un commit nuevo durante esta revisión.** Consulta `git status` antes de entregar o subir el proyecto.
+- **Autoría y aprendizaje:** el proyecto incluye implementaciones y correcciones asistidas por IA. La guía de vacaciones describe qué cambió y cómo estudiar cada módulo; el historial de Git debe mantenerse íntegro.

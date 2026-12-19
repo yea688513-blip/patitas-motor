@@ -5,7 +5,7 @@ function crearRegistroInicial() {
 
     registro.registrarAtencion('Lola', {
         fecha: '02/02',
-        motivo: 'Vacunación',
+        motivo: 'Vacunación anual',
         veterinario: 'Dra. Ríos',
         costo: 85000
     });
@@ -23,66 +23,100 @@ function crearRegistroInicial() {
     });
 
     registro.registrarAtencion('Toby', {
-        fecha: '10/03',
-        motivo: 'Revisión de piel',
+        fecha: '10/01',
+        motivo: 'Consulta por cojera',
         veterinario: 'Dr. Gómez',
-        costo: 75000
+        costo: 60000
     });
     registro.registrarAtencion('Toby', {
-        fecha: '18/04',
-        motivo: 'Desparasitación',
-        veterinario: 'Dra. Ríos',
-        costo: 50000
+        fecha: '12/01',
+        motivo: 'Radiografía de pata',
+        veterinario: 'Dr. Gómez',
+        costo: 120000
     });
     registro.registrarAtencion('Toby', {
-        fecha: '05/06',
-        motivo: 'Curación de herida',
-        veterinario: 'Dr. Gómez',
-        costo: 140000
-    });
-
-    registro.registrarAtencion('Mía', {
-        fecha: '01/02',
-        motivo: 'Vacunación triple',
-        veterinario: 'Dra. Ríos',
-        costo: 95000
-    });
-    registro.registrarAtencion('Mía', {
-        fecha: '12/04',
-        motivo: 'Vacunación antirrábica',
+        fecha: '05/04',
+        motivo: 'Vacunación anual',
         veterinario: 'Dra. Ríos',
         costo: 85000
     });
+
     registro.registrarAtencion('Mía', {
-        fecha: '25/05',
-        motivo: 'Control dental',
-        veterinario: 'Dr. Gómez',
-        costo: 100000
+        fecha: '18/02',
+        motivo: 'Esterilización',
+        veterinario: 'Dra. Ríos',
+        costo: 280000
+    });
+    registro.registrarAtencion('Mía', {
+        fecha: '25/02',
+        motivo: 'Control posquirúrgico',
+        veterinario: 'Dra. Ríos',
+        costo: 0
     });
 
     return registro;
 }
 
+function esVacunacion(atencion) {
+    if (atencion === null || typeof atencion !== 'object' || typeof atencion.motivo !== 'string') {
+        return false;
+    }
+
+    return atencion.motivo.toLowerCase().indexOf('vacuna') !== -1;
+}
+
+function convertirFechaANumero(fechaTexto) {
+    if (typeof fechaTexto !== 'string') {
+        return null;
+    }
+
+    const partes = fechaTexto.split('/');
+    if (partes.length !== 2) {
+        return null;
+    }
+
+    const dia = Number(partes[0]);
+    const mes = Number(partes[1]);
+    if (Number.isNaN(dia) || Number.isNaN(mes)) {
+        return null;
+    }
+
+    return mes * 100 + dia;
+}
+
+function esFechaPosterior(fechaCandidata, fechaActual) {
+    const valorCandidata = convertirFechaANumero(fechaCandidata);
+    const valorActual = convertirFechaANumero(fechaActual);
+
+    if (valorCandidata === null || valorActual === null) {
+        return false;
+    }
+
+    return valorCandidata > valorActual;
+}
+
 function buscarUltimaVacunacion(listaHistorial) {
-    if (listaHistorial === null || listaHistorial === undefined) {
+    if (listaHistorial === null || listaHistorial === undefined || listaHistorial.estaVacia()) {
         return 'sin registro';
     }
 
-    let ultimaVacuna = null;
+    let mejorVacuna = listaHistorial.buscarUltimo(esVacunacion);
+    if (mejorVacuna === null) {
+        return 'sin registro';
+    }
 
-    listaHistorial.recorrer(function (atencion) {
-        if (atencion !== null && typeof atencion.motivo === 'string') {
-            if (atencion.motivo.toLowerCase().indexOf('vacuna') !== -1) {
-                ultimaVacuna = atencion;
-            }
-        }
+    let otraMasReciente = listaHistorial.buscar(function (atencion) {
+        return esVacunacion(atencion) && esFechaPosterior(atencion.fecha, mejorVacuna.fecha);
     });
 
-    if (ultimaVacuna === null) {
-        return 'sin registro';
+    while (otraMasReciente !== null) {
+        mejorVacuna = otraMasReciente;
+        otraMasReciente = listaHistorial.buscar(function (atencion) {
+            return esVacunacion(atencion) && esFechaPosterior(atencion.fecha, mejorVacuna.fecha);
+        });
     }
 
-    return ultimaVacuna.fecha + ' - ' + ultimaVacuna.motivo;
+    return mejorVacuna.fecha + ' - ' + mejorVacuna.motivo;
 }
 
 function generarReporte(registro) {
